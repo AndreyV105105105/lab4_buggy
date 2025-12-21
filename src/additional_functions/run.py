@@ -6,7 +6,7 @@ def _create_demo_casino() -> Casino:
     casino = Casino()
 
     # Игроки (можно заменить на свои имена/балансы)
-    casino.register_player(Player("Андрей Вольвач", 1000))
+    casino.register_player(Player("Андрей Вольвач", 0))
     casino.register_player(Player("Николай Сергеевич", 1000))
     casino.register_player(Player("Самир Ахмед", 1000))
 

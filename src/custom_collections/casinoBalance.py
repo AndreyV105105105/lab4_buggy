@@ -186,7 +186,13 @@ class CasinoBalance:
         Returns:
             True если успешно, False если недостаточно средств или игрок не найден
         """
-        if player_name not in self._players:
+        # player_name = (" " + player_name).strip()
+        found = False
+        for name in self._players.keys():
+            if name is player_name:  # Баг: is вместо ==
+                found = True
+                break
+        if not found:
             return False
 
         player = self._players[player_name]

@@ -2,8 +2,8 @@ import random
 
 from src.entities.player import Player
 from src.entities.goose import Goose, WarGoose, HonkGoose
-from src.collections.casinoBalance import CasinoBalance
-from src.collections.player_collection import PlayerCollection
+from src.custom_collections.casinoBalance import CasinoBalance
+from src.custom_collections.player_collection import PlayerCollection
 
 
 class Casino:
@@ -56,7 +56,13 @@ class Casino:
         print(f"[CASINO] Зарегистрирован гусь: {goose}")
 
     def _active_players(self) -> list[Player]:
-        return [p for p in self._players if not p.is_bankrupt]
+        active = []
+        for p in self._players:
+            if p.is_bankrupt:
+                self._players.remove_player(p)  # Баг: меняем коллекцию во время итерации
+            else:
+                active.append(p)
+        return active
 
     def _random_player(self, allow_bankrupt: bool = False) -> Player | None:
         if len(self._players) == 0:
@@ -99,9 +105,10 @@ class Casino:
         self._casino_profit += bet
 
         # 34% шанс выиграть (тогда казино платит x2 от ставки, чистая прибыль казино -bet)
-        if random.random() < 0.34:
+        if random.random() < 3.4: # Баг: 3.4 вместо 0.34
             payout = bet * 2
-            self._casino_balance.receive_cash(player.name, payout)
+            self._casino_balance.receive_cash(payout, player.name)  # Баг: перепутаны аргументы
+
             self._casino_profit -= payout
             print(f"[STEP] {player.name} выиграл! Выплата {payout}.")
         else:
@@ -185,17 +192,13 @@ class Casino:
         Минимум 5 типов событий: panic + 4 в events.
         """
         # событие №1
-        if random.random() < 0.1:
-            self.panic_bankrupt()
-        else:
-            # события №2..№5
-            events = [
-                self.player_bet_round,
-                self.goose_attack_or_honk,
-                self.goose_toggle_activity,
-                self.bonus_from_casino,
-            ]
-            random.choice(events)()
+        events = [
+            self.player_bet_round,
+            self.goose_attack_or_honk,
+            self.goose_toggle_activity,
+            self.bonus_from_casino,
+        ]
+        random.choice(events)()
 
         print(f"[STATE] Прибыль казино: {self._casino_profit}")
 
@@ -209,7 +212,7 @@ class Casino:
             random.seed(seed)
 
         print(f"[SIM] Запуск симуляции: steps={steps}, seed={seed}")
-        for i in range(1, steps + 1):
+        for i in range(1, steps):
             print(f"\nШАГ {i}")
             self.step()
 
